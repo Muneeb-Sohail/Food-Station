@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Station | Restaurant Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <h1>Food Station</h1>
+    <p class="tagline">Pick one item from each category, choose how many meals you want, and check your total before ordering.</p>
+    <div class="hero-actions">
+      <button class="btn light" id="viewMenuBtn">View Menu</button>
+      <button class="btn ghost" id="heroStart">Start an Order</button>
+    </div>
+  </header>
+
+  <ol class="steps" id="steps">
+    <li class="active" data-step="1"><span>1</span> Your Details</li>
+    <li data-step="2"><span>2</span> Confirm Details</li>
+    <li data-step="3"><span>3</span> Build Your Meal</li>
+  </ol>
+
+  <main class="wrap">
+
+    <!-- Part A -->
+    <section class="card" id="stepInfo">
+      <h2>Customer Information</h2>
+      <p class="muted">Enter your details to begin.</p>
+      <div class="row">
+        <div>
+          <label for="custName">Customer Name</label>
+          <input type="text" id="custName" placeholder="e.g. Frazer" autocomplete="name">
+          <div class="err" id="nameErr"></div>
+        </div>
+        <div>
+          <label for="contact">Contact Number</label>
+          <input type="tel" id="contact" placeholder="0300-1234567" autocomplete="tel">
+          <div class="err" id="contactErr"></div>
+        </div>
+        <div>
+          <label for="orderType">Order Type</label>
+          <select id="orderType">
+            <option value="">Select order type</option>
+            <option>Dine-in</option>
+            <option>Takeaway</option>
+            <option>Home Delivery</option>
+          </select>
+          <div class="err" id="typeErr"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="startBtn">Start Order</button>
+        <button class="btn text-btn" id="viewMenuBtn2">View menu</button>
+      </div>
+    </section>
+
+    <!-- Identity confirmation -->
+    <section class="card hidden" id="stepConfirm">
+      <h2>Confirm Your Details</h2>
+      <p class="muted">Check that everything is correct before you continue.</p>
+      <div class="id-card">
+        <div><small>Customer name</small><strong id="cName"></strong></div>
+        <div><small>Contact number</small><strong id="cContact"></strong></div>
+        <div><small>Order type</small><strong id="cType"></strong></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="editBtn">Edit Details</button>
+        <button class="btn primary" id="confirmIdBtn">Confirm Details</button>
+      </div>
+    </section>
+
+    <!-- Part B -->
+    <section class="hidden" id="stepMenu">
+      <div class="menu-welcome">
+        <div>
+          <h2>Build Your Meal</h2>
+          <p class="muted">Choose one option per category. The subtotal updates as you go.</p>
+        </div>
+        <div class="chip-row">
+          <span class="chip" id="whoChip"></span>
+          <button class="link" id="changeBtn">Edit details</button>
+          <button class="link" id="viewMenuBtn3">View menu</button>
+        </div>
+      </div>
+
+      <div id="menuBox"></div>
+
+      <section class="card qty-card">
+        <div>
+          <h2>Number of Meals</h2>
+          <p class="muted">Identical meals, from 1 to 10.</p>
+        </div>
+        <div class="stepper">
+          <button type="button" id="minusBtn" aria-label="Decrease number of meals">−</button>
+          <input type="number" id="qty" min="1" max="10" value="1" aria-label="Number of meals">
+          <button type="button" id="plusBtn" aria-label="Increase number of meals">+</button>
+        </div>
+      </section>
+      <div class="msg hidden" id="confirmMsg" role="status"></div>
+    </section>
+  </main>
+
+  <div class="bar hidden" id="bar">
+    <div class="bar-inner">
+      <div class="bar-total">
+        <small>Live Subtotal</small>
+        <strong id="subtotal">Rs. 0</strong>
+      </div>
+      <div class="bar-err err" id="orderErr" role="alert"></div>
+      <div class="bar-actions">
+        <button class="btn secondary" id="resetBtn">Reset</button>
+        <button class="btn primary" id="placeBtn">Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu preview -->
+  <div class="overlay hidden" id="menuOverlay">
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="modal-head">
+        <h2 id="menuTitle">Menu</h2>
+        <button class="x" id="menuClose" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">All prices are in PKR.</p>
+      <div id="menuPreview"></div>
+      <div class="actions"><button class="btn primary" id="menuGo">Start Ordering</button></div>
+    </div>
+  </div>
+
+  <!-- Part D: order review modal -->
+  <div class="overlay hidden" id="overlay">
+    <div class="modal receipt-modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="receipt-head">
+        <div>
+          <h2 id="mTitle">Order Summary</h2>
+          <small>Food Station</small>
+        </div>
+        <button class="x light" id="closeX" aria-label="Close">&times;</button>
+      </div>
+      <div class="receipt-body">
+        <div class="info-grid" id="mInfo"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Category</th><th>Selected Item</th><th class="n">Unit Price</th><th class="n">Total Price</th></tr>
+            </thead>
+            <tbody id="mRows"></tbody>
+          </table>
+        </div>
+        <table id="mBill"></table>
+        <div class="actions">
+          <button class="btn secondary" id="modifyBtn">Modify Order</button>
+          <button class="btn primary" id="confirmBtn">Confirm Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© Food Station · Web Technologies Assignment #4</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
